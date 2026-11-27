@@ -1,5 +1,5 @@
 import Component from '@glimmer/component';
-import { inject } from '@ember/service';
+import { service } from '@ember/service';
 import config from 'ember-get-config';
 import { precompileTemplate } from '@ember/template-compilation';
 import { g, i } from 'decorator-transforms/runtime';
@@ -9,11 +9,11 @@ var TEMPLATE = precompileTemplate("<article class=\"chapter\" ...attributes>\n  
 
 class GuidesArticleComponent extends Component {
   static {
-    g(this.prototype, "page", [inject]);
+    g(this.prototype, "page", [service]);
   }
   #page = (i(this, "page"), void 0);
   static {
-    g(this.prototype, "guidemaker", [inject]);
+    g(this.prototype, "guidemaker", [service]);
   }
   #guidemaker = (i(this, "guidemaker"), void 0);
   get gjsLink() {

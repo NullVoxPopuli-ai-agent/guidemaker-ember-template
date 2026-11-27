@@ -1,5 +1,5 @@
 import Component from '@glimmer/component';
-import { inject } from '@ember/service';
+import { service } from '@ember/service';
 import { precompileTemplate } from '@ember/template-compilation';
 import { g, i } from 'decorator-transforms/runtime';
 import { setComponentTemplate } from '@ember/component';
@@ -8,7 +8,7 @@ var TEMPLATE = precompileTemplate("<footer>\n  <EsPagination\n    @showPrevious=
 
 class ChapterLinksComponent extends Component {
   static {
-    g(this.prototype, "page", [inject]);
+    g(this.prototype, "page", [service]);
   }
   #page = (i(this, "page"), void 0);
 }

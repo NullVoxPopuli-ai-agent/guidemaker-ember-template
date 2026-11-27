@@ -1,5 +1,5 @@
 import { buildTask } from 'ember-concurrency/async-arrow-runtime';
-import { inject } from '@ember/service';
+import { service } from '@ember/service';
 import { and } from '@ember/object/computed';
 import { getOwner } from '@ember/application';
 import Component, { setComponentTemplate } from '@ember/component';
@@ -14,7 +14,7 @@ const SEARCH_DEBOUNCE_PERIOD = 300;
 const SEARCH_CLOSE_PERIOD = 200;
 class SearchInput extends Component {
   static {
-    g(this.prototype, "searchService", [inject('search')]);
+    g(this.prototype, "searchService", [service('search')]);
   }
   #searchService = (i(this, "searchService"), void 0);
   _resultTetherConstraints = Object.freeze([{
