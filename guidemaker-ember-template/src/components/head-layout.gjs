@@ -3,12 +3,54 @@ import { service } from '@ember/service';
 import { getOwner } from '@ember/owner';
 
 /**
+ * @param {Node} node
+ * @param {string} name
+ */
+function isMarker(node, name) {
+  return node.nodeType === 1 && node.getAttribute('name') === name;
+}
+
+/**
+ * A prerendered page (prember, vite-ember-ssr) has the tags of the last render between
+ * the two marker tags. The browser render adds its own, so remove the prerendered ones first.
+ * The walk uses only the node API that SimpleDOM in FastBoot also has.
+ *
+ * @param {HTMLHeadElement} head
+ */
+function removePrerenderedHead(head) {
+  let start = head.firstChild;
+
+  while (start && !isMarker(start, 'ember-cli-head-start'))
+    start = start.nextSibling;
+
+  if (!start) return;
+
+  let node = start;
+
+  while (node) {
+    let next = node.nextSibling;
+    let end = isMarker(node, 'ember-cli-head-end');
+
+    head.removeChild(node);
+
+    if (end) return;
+
+    node = next;
+  }
+}
+
+/**
  * Renders the title, description, canonical url, and Open Graph and Twitter tags
  * of the current page into `<head>`, from guidemaker's head-data service.
  * The `-document` service is the document of the browser, and the one that FastBoot renders.
  */
 export default class HeadLayout extends Component {
   @service('head-data') model;
+
+  constructor(owner, args) {
+    super(owner, args);
+    removePrerenderedHead(this.head);
+  }
 
   get head() {
     return getOwner(this).lookup('service:-document').head;
@@ -17,6 +59,7 @@ export default class HeadLayout extends Component {
   <template>
     {{! template-lint-disable no-forbidden-elements }}
     {{#in-element this.head insertBefore=null}}
+      <meta name="ember-cli-head-start" content="" />
       {{#if this.model.title}}
         <title>{{this.model.title}}</title>
       {{/if}}
@@ -114,6 +157,7 @@ export default class HeadLayout extends Component {
           {{this.model.jsonld}}
         </script>
       {{/if}}
+      <meta name="ember-cli-head-end" content="" />
     {{/in-element}}
   </template>
 }
